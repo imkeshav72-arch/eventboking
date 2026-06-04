@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>EventSphere · Book Events</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#f4f0ff;--surface:#fff;--primary:#7c3aed;--primary-light:#ede9fe;--accent:#f59e0b;--text:#1e1b4b;--muted:#6b7280;--border:#e5e7eb;--radius:18px;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);}
+/* NAV */
+nav{background:var(--surface);border-bottom:1px solid var(--border);padding:0 32px;height:66px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 16px rgba(124,58,237,0.07);}
+.logo{font-size:1.4rem;font-weight:800;color:var(--primary);}
+.logo em{font-style:normal;color:var(--text);}
+.search-bar{display:flex;align-items:center;background:var(--bg);border:1px solid var(--border);border-radius:50px;padding:8px 18px;gap:8px;flex:1;max-width:360px;margin:0 24px;}
+.search-bar input{border:none;background:transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.9rem;outline:none;flex:1;color:var(--text);}
+/* HERO */
+.hero{background:linear-gradient(135deg,#7c3aed 0%,#a78bfa 100%);color:#fff;padding:64px 32px;text-align:center;}
+.hero h1{font-size:clamp(2rem,5vw,3rem);font-weight:800;margin-bottom:10px;}
+.hero p{opacity:0.85;font-size:1.05rem;max-width:500px;margin:0 auto;}
+.hero-stats{display:flex;justify-content:center;gap:40px;margin-top:32px;}
+.hstat{text-align:center;}
+.hstat-num{font-size:1.8rem;font-weight:800;}
+.hstat-lbl{font-size:0.8rem;opacity:0.75;}
+/* CATS */
+.cats{background:var(--surface);border-bottom:1px solid var(--border);padding:16px 32px;display:flex;gap:10px;overflow-x:auto;}
+.cats::-webkit-scrollbar{display:none;}
+.cat-pill{background:transparent;border:2px solid var(--border);border-radius:50px;padding:8px 20px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:0.85rem;cursor:pointer;transition:all 0.2s;color:var(--muted);white-space:nowrap;}
+.cat-pill.active{background:var(--primary);border-color:var(--primary);color:#fff;}
+/* GRID */
+.main{max-width:1100px;margin:0 auto;padding:36px 20px;}
+.events-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px;}
+.event-card{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;transition:transform 0.2s,box-shadow 0.2s;cursor:pointer;}
+.event-card:hover{transform:translateY(-5px);box-shadow:0 16px 40px rgba(124,58,237,0.12);}
+.ec-banner{background:linear-gradient(135deg,#ede9fe,#ddd6fe);text-align:center;padding:32px 0;font-size:4rem;position:relative;}
+.ec-cat-badge{position:absolute;top:12px;left:12px;background:var(--primary);color:#fff;font-size:0.72rem;font-weight:700;padding:4px 10px;border-radius:50px;}
+.ec-body{padding:18px;}
+.ec-title{font-weight:800;font-size:1.05rem;margin-bottom:6px;}
+.ec-meta{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;}
+.ec-meta span{font-size:0.8rem;color:var(--muted);display:flex;align-items:center;gap:5px;}
+.ec-footer{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);}
+.ec-price{font-weight:800;font-size:1.1rem;color:var(--primary);}
+.ec-seats{font-size:0.78rem;color:var(--muted);}
+.book-btn{background:var(--primary);color:#fff;border:none;border-radius:10px;padding:9px 18px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:0.85rem;cursor:pointer;transition:background 0.2s;}
+.book-btn:hover{background:#6d28d9;}
+.book-btn.sold{background:#e5e7eb;color:#9ca3af;cursor:not-allowed;}
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:300;display:none;align-items:center;justify-content:center;padding:20px;}
+.modal{background:var(--surface);border-radius:var(--radius);width:100%;max-width:500px;max-height:90vh;overflow-y:auto;}
+.modal-header{padding:24px 28px 0;display:flex;align-items:flex-start;justify-content:space-between;}
+.modal-header h2{font-weight:800;font-size:1.3rem;flex:1;}
+.modal-close{background:var(--bg);border:none;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:1.1rem;flex-shrink:0;}
+.modal-body{padding:20px 28px 28px;}
+.event-info-box{background:var(--bg);border-radius:12px;padding:16px;margin-bottom:20px;}
+.event-info-box .etitle{font-weight:800;font-size:1.05rem;margin-bottom:8px;}
+.event-info-box .emeta{font-size:0.82rem;color:var(--muted);line-height:1.8;}
+.form-group{margin-bottom:14px;}
+.form-group label{display:block;font-weight:700;font-size:0.82rem;margin-bottom:5px;}
+.form-group input,.form-group select{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:11px 14px;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.92rem;outline:none;transition:border-color 0.2s;}
+.form-group input:focus,.form-group select:focus{border-color:var(--primary);}
+.price-summary{background:var(--primary-light);border-radius:12px;padding:14px;margin:16px 0;display:flex;justify-content:space-between;align-items:center;font-weight:800;}
+.submit-btn{width:100%;background:var(--primary);color:#fff;border:none;border-radius:12px;padding:15px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:1rem;cursor:pointer;margin-top:8px;}
+.submit-btn:hover{background:#6d28d9;}
+/* Success */
+.success-view{text-align:center;padding:32px 20px;}
+.tick{font-size:4rem;margin-bottom:12px;}
+.success-view h3{font-weight:800;font-size:1.5rem;color:#059669;margin-bottom:6px;}
+.booking-id{background:#ecfdf5;border:1px solid #6ee7b7;border-radius:10px;padding:12px;margin:16px 0;font-weight:700;color:#065f46;}
+@media(max-width:600px){.hero-stats{gap:20px;}.search-bar{display:none;}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo">Event<em>Sphere</em></div>
+  <div class="search-bar">
+    <span>🔍</span>
+    <input id="searchInput" placeholder="Search events or city…" oninput="filterEvents()"/>
+  </div>
+  <div style="font-size:0.85rem;color:var(--muted);font-weight:600" id="navCount"></div>
+</nav>
+
+<div class="hero">
+  <h1>🎫 Discover & Book Events</h1>
+  <p>Concerts, conferences, sports, and more — all in one place</p>
+  <div class="hero-stats">
+    <div class="hstat"><div class="hstat-num" id="totalEvents">0</div><div class="hstat-lbl">Events</div></div>
+    <div class="hstat"><div class="hstat-num" id="totalCities">0</div><div class="hstat-lbl">Cities</div></div>
+    <div class="hstat"><div class="hstat-num" id="totalCats">0</div><div class="hstat-lbl">Categories</div></div>
+  </div>
+</div>
+
+<div class="cats" id="catBar"></div>
+
+<div class="main">
+  <div class="events-grid" id="eventsGrid"></div>
+</div>
+
+<!-- Booking Modal -->
+<div class="modal-overlay" id="bookingModal">
+  <div class="modal">
+    <div id="bookForm">
+      <div class="modal-header">
+        <h2>🎫 Book Tickets</h2>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="event-info-box">
+          <div class="etitle" id="mEventTitle"></div>
+          <div class="emeta" id="mEventMeta"></div>
+        </div>
+        <div class="form-group"><label>Full Name</label><input id="bName" placeholder="Your name"/></div>
+        <div class="form-group"><label>Email</label><input id="bEmail" type="email" placeholder="you@email.com"/></div>
+        <div class="form-group"><label>Phone</label><input id="bPhone" placeholder="+1 234 567 8900"/></div>
+        <div class="form-group">
+          <label>Number of Seats</label>
+          <select id="bSeats" onchange="updateTotal()">
+            <option value="1">1 Seat</option>
+            <option value="2">2 Seats</option>
+            <option value="3">3 Seats</option>
+            <option value="4">4 Seats</option>
+            <option value="5">5 Seats</option>
+          </select>
+        </div>
+        <div class="price-summary">
+          <span>Total Amount</span>
+          <span id="totalAmount" style="color:var(--primary);font-size:1.2rem">$0.00</span>
+        </div>
+        <button class="submit-btn" onclick="confirmBooking()">Confirm Booking 🎉</button>
+      </div>
+    </div>
+    <div id="bookSuccess" style="display:none">
+      <div class="success-view">
+        <div class="tick">🎉</div>
+        <h3>Booking Confirmed!</h3>
+        <p style="color:#666">You're all set! Check your email for details.</p>
+        <div class="booking-id" id="bookingIdBox"></div>
+        <button class="submit-btn" style="margin-top:16px" onclick="closeModal()">Back to Events</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API="http://localhost:5000/api";
+let allEvents=[], currentCat="All", selectedEvent=null;
+
+async function load(){
+  try{
+    const [evRes,catRes]=await Promise.all([fetch(`${API}/events`),fetch(`${API}/categories`)]);
+    const evData=await evRes.json(); const catData=await catRes.json();
+    allEvents=evData.data;
+    // Stats
+    const cities=[...new Set(allEvents.map(e=>e.city))];
+    document.getElementById("totalEvents").textContent=allEvents.length;
+    document.getElementById("totalCities").textContent=cities.length;
+    document.getElementById("totalCats").textContent=catData.data.length-1;
+    // Cats
+    document.getElementById("catBar").innerHTML=catData.data.map(c=>`<button class="cat-pill${c==="All"?" active":""}" onclick="setCat('${c}')">${c}</button>`).join("");
+    renderEvents();
+  }catch{document.getElementById("eventsGrid").innerHTML="<p style='color:#888;padding:20px'>Cannot connect to server. Make sure backend is running on port 5000.</p>";}
+}
+
+function setCat(c){
+  currentCat=c;
+  document.querySelectorAll(".cat-pill").forEach(b=>b.classList.toggle("active",b.textContent===c));
+  renderEvents();
+}
+
+function filterEvents(){ renderEvents(); }
+
+function renderEvents(){
+  let data=[...allEvents];
+  if(currentCat!=="All") data=data.filter(e=>e.category===currentCat);
+  const q=document.getElementById("searchInput").value.toLowerCase();
+  if(q) data=data.filter(e=>e.title.toLowerCase().includes(q)||e.city.toLowerCase().includes(q));
+  document.getElementById("navCount").textContent=`${data.length} events`;
+  document.getElementById("eventsGrid").innerHTML=data.map(e=>`
+    <div class="event-card" onclick="openBooking(${e.id})">
+      <div class="ec-banner">
+        <span class="ec-cat-badge">${e.category}</span>
+        ${e.image_emoji}
+      </div>
+      <div class="ec-body">
+        <div class="ec-title">${e.title}</div>
+        <div class="ec-meta">
+          <span>📅 ${e.date} · ${e.time}</span>
+          <span>📍 ${e.venue}, ${e.city}</span>
+          <span>👤 ${e.organizer}</span>
+        </div>
+        <div class="ec-footer">
+          <div>
+            <div class="ec-price">$${e.price.toFixed(2)}</div>
+            <div class="ec-seats">${e.available_seats} seats left</div>
+          </div>
+          <button class="book-btn${e.sold_out?" sold":""}" onclick="event.stopPropagation();openBooking(${e.id})" ${e.sold_out?"disabled":""}>
+            ${e.sold_out?"Sold Out":"Book Now"}
+          </button>
+        </div>
+      </div>
+    </div>`).join("");
+}
+
+function openBooking(id){
+  selectedEvent=allEvents.find(e=>e.id===id);
+  if(!selectedEvent||selectedEvent.sold_out) return;
+  document.getElementById("mEventTitle").textContent=selectedEvent.title;
+  document.getElementById("mEventMeta").innerHTML=`📅 ${selectedEvent.date} · ${selectedEvent.time}<br>📍 ${selectedEvent.venue}, ${selectedEvent.city}<br>💺 ${selectedEvent.available_seats} seats available`;
+  document.getElementById("bSeats").value="1";
+  updateTotal();
+  document.getElementById("bookForm").style.display="block";
+  document.getElementById("bookSuccess").style.display="none";
+  document.getElementById("bookingModal").style.display="flex";
+}
+
+function updateTotal(){
+  if(!selectedEvent) return;
+  const seats=parseInt(document.getElementById("bSeats").value)||1;
+  document.getElementById("totalAmount").textContent=`$${(selectedEvent.price*seats).toFixed(2)}`;
+}
+
+function closeModal(){document.getElementById("bookingModal").style.display="none";}
+
+async function confirmBooking(){
+  const name=document.getElementById("bName").value.trim();
+  const email=document.getElementById("bEmail").value.trim();
+  const phone=document.getElementById("bPhone").value.trim();
+  const seats=parseInt(document.getElementById("bSeats").value);
+  if(!name||!email||!phone){alert("Please fill all fields");return;}
+  try{
+    const r=await fetch(`${API}/bookings`,{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({event_id:selectedEvent.id,customer_name:name,customer_email:email,customer_phone:phone,seats})});
+    const d=await r.json();
+    if(d.success){
+      document.getElementById("bookingIdBox").textContent=`Booking #${d.data.booking_id} · Total: $${d.data.total.toFixed(2)}`;
+      document.getElementById("bookForm").style.display="none";
+      document.getElementById("bookSuccess").style.display="block";
+      // Refresh seat count
+      await load();
+    } else { alert(d.error); }
+  }catch{alert("Server error. Make sure backend is running.");}
+}
+
+load();
+</script>
+</body>
+</html>
